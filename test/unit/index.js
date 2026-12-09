@@ -32,6 +32,37 @@ test('outputs a manifest of one file', async (t) => {
   t.deepEqual(manifest, { 'main.js': 'main.js' });
 });
 
+test('keeps ordinary assets named hot-update and excludes HMR assets', async (t) => {
+  const { manifest } = await compile(
+    {
+      context: __dirname,
+      entry: { 'hot-update-fallback': '../fixtures/file.js' },
+      output: { path: join(outputPath, 'hot-update-assets') },
+      plugins: [
+        {
+          apply(compiler) {
+            compiler.hooks.thisCompilation.tap(
+              'EmitHotUpdate',
+              (compilation) => {
+                compilation.hooks.processAssets.tap('EmitHotUpdate', () => {
+                  compilation.emitAsset(
+                    'custom-update.json',
+                    new compiler.webpack.sources.RawSource('{}'),
+                    { hotModuleReplacement: true },
+                  );
+                });
+              },
+            );
+          },
+        },
+      ],
+    },
+    t,
+  );
+
+  t.deepEqual(manifest, { 'hot-update-fallback.js': 'hot-update-fallback.js' });
+});
+
 test('outputs a manifest of multiple files', async (t) => {
   const config = {
     context: __dirname,

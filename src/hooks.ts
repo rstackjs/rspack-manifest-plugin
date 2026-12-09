@@ -113,7 +113,7 @@ const emitHook = function emit(
   // don't add hot updates and don't add manifests from other instances
   files = files.filter(
     ({ name, path }: { name: string; path: string }) =>
-      !path.includes('hot-update') &&
+      compilation.getAsset(path)?.info.hotModuleReplacement !== true &&
       typeof emitCountMap.get(
         join(compiler.options.output?.path || '<unknown>', name),
       ) === 'undefined',
