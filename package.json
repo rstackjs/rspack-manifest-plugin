@@ -1,6 +1,6 @@
 {
   "name": "rspack-manifest-plugin",
-  "version": "5.2.2",
+  "version": "5.2.3",
   "description": "A Rspack Plugin for generating Asset Manifests",
   "homepage": "https://github.com/rstackjs/rspack-manifest-plugin",
   "bugs": "https://github.com/rstackjs/rspack-manifest-plugin/issues",
