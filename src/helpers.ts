@@ -74,7 +74,7 @@ const reduceAssets = (
   }
 
   if (name) {
-    return files.concat({
+    files.push({
       isAsset: true,
       isChunk: false,
       isInitial: false,
@@ -82,6 +82,7 @@ const reduceAssets = (
       name,
       path: asset.name,
     });
+    return files;
   }
 
   const isEntryAsset = asset.chunks && asset.chunks.length > 0;
@@ -89,7 +90,7 @@ const reduceAssets = (
     return files;
   }
 
-  return files.concat({
+  files.push({
     isAsset: true,
     isChunk: false,
     isInitial: false,
@@ -97,6 +98,7 @@ const reduceAssets = (
     name: asset.name,
     path: asset.name,
   });
+  return files;
 };
 
 const reduceChunk = (
@@ -110,7 +112,7 @@ const reduceChunk = (
   // we modify the auxiliaryFiles so that we can add any of these
   // to the manifest that was not added by another method
   // (sourcemaps files are not added via any other method)
-  Array.from(chunk.auxiliaryFiles || []).forEach((auxiliaryFile) => {
+  for (const auxiliaryFile of chunk.auxiliaryFiles || []) {
     auxiliaryFiles[auxiliaryFile] = {
       isAsset: true,
       isChunk: false,
@@ -119,9 +121,9 @@ const reduceChunk = (
       name: basename(auxiliaryFile),
       path: auxiliaryFile,
     };
-  });
+  }
 
-  return Array.from(chunk.files).reduce((prev, path) => {
+  for (const path of chunk.files) {
     let name = chunk.name ? chunk.name : null;
     // chunk name, or for nameless chunks, just map the files directly.
     name = name
@@ -130,7 +132,7 @@ const reduceChunk = (
         : `${name}.${getFileType(path, options)}`
       : path;
 
-    return prev.concat({
+    files.push({
       chunk,
       isAsset: false,
       isChunk: true,
@@ -139,7 +141,8 @@ const reduceChunk = (
       name,
       path,
     });
-  }, files);
+  }
+  return files;
 };
 
 const standardizeFilePaths = (file: FileDescriptor) => {
