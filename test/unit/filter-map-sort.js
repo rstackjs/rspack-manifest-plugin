@@ -52,6 +52,25 @@ test('map file details', async (t) => {
   });
 });
 
+test('normalizes paths without mutating the mapped file', async (t) => {
+  const config = {
+    context: __dirname,
+    entry: '../fixtures/file.js',
+    output: { path: join(outputPath, 'frozen-file') },
+  };
+  const { manifest } = await compile(config, t, {
+    map(file) {
+      return Object.freeze({
+        ...file,
+        name: 'scripts\\main.js',
+        path: 'dist\\scripts\\main.js',
+      });
+    },
+  });
+
+  t.deepEqual(manifest, { 'scripts/main.js': 'dist/scripts/main.js' });
+});
+
 test('map subfolders', async (t) => {
   const config = {
     context: __dirname,

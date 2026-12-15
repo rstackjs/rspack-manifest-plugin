@@ -142,12 +142,11 @@ const reduceChunk = (
   }, files);
 };
 
-const standardizeFilePaths = (file: FileDescriptor) => {
-  const result = Object.assign({}, file);
-  result.name = file.name.replace(/\\/g, '/');
-  result.path = file.path.replace(/\\/g, '/');
-  return result;
-};
+const standardizeFilePaths = (file: FileDescriptor): FileDescriptor => ({
+  ...file,
+  name: file.name.replace(/\\/g, '/'),
+  path: file.path.replace(/\\/g, '/'),
+});
 
 const transformFiles = (files: FileDescriptor[], options: InternalOptions) =>
   ['filter', 'map', 'sort']
