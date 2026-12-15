@@ -38,7 +38,7 @@ test('should not produce mangle output', async (t) => {
     // eslint-disable-next-line no-param-reassign
     man[`main-${i}.js`] = `main-${i}.js`;
 
-    return manifest;
+    return man;
   }, {});
 
   t.truthy(manifest);

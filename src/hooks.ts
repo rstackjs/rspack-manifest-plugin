@@ -103,18 +103,24 @@ const emitHook = function emit(
   );
 
   // module assets don't show up in assetsByChunkName, we're getting them this way
+  const hotUpdates = new Map<string, boolean>();
   for (const asset of stats.assets! as unknown as CompilationAsset[]) {
+    hotUpdates.set(asset.name, asset.info.hotModuleReplacement === true);
     files.push(...reduceAssets([], asset, moduleAssets));
   }
 
   // don't add hot updates and don't add manifests from other instances
-  files = files.filter(
-    ({ name, path }: { name: string; path: string }) =>
-      !path.includes('hot-update') &&
+  files = files.filter(({ name, path }) => {
+    const isHotUpdate =
+      hotUpdates.get(path) ??
+      compilation.getAsset(path)?.info.hotModuleReplacement;
+    return (
+      isHotUpdate !== true &&
       typeof emitCountMap.get(
         join(compiler.options.output?.path || '<unknown>', name),
-      ) === 'undefined',
-  );
+      ) === 'undefined'
+    );
+  });
 
   // auxiliary files are "extra" files that are probably already included
   // in other ways. Loop over files and remove any from auxiliaryFiles
