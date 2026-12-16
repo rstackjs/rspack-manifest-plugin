@@ -1,5 +1,11 @@
 import { dirname, join, basename } from 'node:path';
-import type { AssetInfo, Chunk, Asset, Compilation } from '@rspack/core';
+import type {
+  AssetInfo,
+  Chunk,
+  Asset,
+  Compilation,
+  StatsAsset,
+} from '@rspack/core';
 import type { InternalOptions, Manifest } from './index.ts';
 
 export interface FileDescriptor {
@@ -60,8 +66,8 @@ const getFileType = (
 
 const reduceAssets = (
   files: FileDescriptor[],
-  asset: CompilationAsset,
-  moduleAssets: Record<any, any>,
+  asset: Pick<StatsAsset, 'name' | 'info' | 'chunks'>,
+  moduleAssets: Record<string, string>,
 ) => {
   let name;
   if (moduleAssets[asset.name]) {
@@ -102,7 +108,7 @@ const reduceChunk = (
   files: FileDescriptor[],
   chunk: Chunk,
   options: InternalOptions,
-  auxiliaryFiles: Record<any, any>,
+  auxiliaryFiles: Record<string, FileDescriptor>,
 ) => {
   // auxiliary files contain things like images, fonts AND, most
   // importantly, other files like .map sourcemap files
