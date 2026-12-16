@@ -114,7 +114,7 @@ const emitHook = function emit(
 
   // module assets don't show up in assetsByChunkName, we're getting them this way
   const hotUpdates = new Map<string, boolean>();
-  const integrityMap: Record<string, string> = {};
+  const integrityMap: Record<string, string> = Object.create(null);
   for (const asset of stats.assets!) {
     hotUpdates.set(asset.name, asset.info.hotModuleReplacement === true);
     if (asset.integrity) {
