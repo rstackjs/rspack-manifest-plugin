@@ -134,13 +134,12 @@ const emitHook = function emit(
       return false;
     }
 
-    // join preserves a regular last path component. Fall back to the full
-    // path check for possible matches, trailing separators and dot segments.
+    // A trailing . or .. segment can change the basename after path.join().
     if (
       onlyManifest &&
       name &&
       !name.endsWith(onlyManifest) &&
-      !/[./\\]$/.test(name)
+      !name.endsWith('.')
     ) {
       return true;
     }
