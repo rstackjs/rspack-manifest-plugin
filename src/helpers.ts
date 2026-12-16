@@ -56,12 +56,14 @@ const getFileType = (
   fileName: string,
   { transformExtensions }: InternalOptions,
 ) => {
-  const replaced = fileName.replace(/\?.*/, '');
-  const split = replaced.split('.');
-  const extension = split.pop();
-  return transformExtensions.test(extension!)
-    ? `${split.pop()}.${extension}`
-    : extension;
+  const clean = fileName.includes('?')
+    ? fileName.replace(/\?.*/, '')
+    : fileName;
+  const extension = clean.slice(clean.lastIndexOf('.') + 1);
+  if (!transformExtensions.test(extension)) {
+    return extension;
+  }
+  return `${clean.split('.').at(-2)}.${extension}`;
 };
 
 const reduceAssets = (

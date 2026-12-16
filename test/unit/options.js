@@ -88,6 +88,20 @@ test('removeKeyHash, custom hash length', async (t) => {
   t.snapshot(manifest);
 });
 
+test('keeps compound extensions and ignores dots in the query', async (t) => {
+  const config = {
+    context: __dirname,
+    entry: '../fixtures/file.js',
+    output: {
+      filename: '[name].js.gz?v=1.2',
+      path: join(outputPath, 'compound-extension'),
+    },
+  };
+  const { manifest } = await compile(config, t);
+
+  t.deepEqual(manifest, { 'main.js.gz': 'main.js.gz?v=1.2' });
+});
+
 test('useEntryKeys', async (t) => {
   const config = {
     context: __dirname,
