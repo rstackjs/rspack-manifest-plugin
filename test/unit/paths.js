@@ -176,24 +176,26 @@ test('is possible to override publicPath', async (t) => {
   });
 });
 
-test('prefixes definitions with a base path when public path is also provided', async (t) => {
+test('adds trailing slashes to both basePath and publicPath for all files', async (t) => {
   const config = {
     context: __dirname,
     entry: {
       one: '../fixtures/file.js',
+      two: '../fixtures/file-two.js',
     },
     output: {
       filename: `[name].${hashLiteral}.js`,
       path: join(outputPath, 'prefix-base'),
-      publicPath: '/app/',
+      publicPath: '/assets',
     },
   };
   const { manifest, stats } = await compile(config, t, {
-    basePath: '/app/',
+    basePath: '/app',
   });
 
   t.deepEqual(manifest, {
-    '/app/one.js': `/app/one.${stats.hash}.js`,
+    '/app/one.js': `/assets/one.${stats.hash}.js`,
+    '/app/two.js': `/assets/two.${stats.hash}.js`,
   });
 });
 

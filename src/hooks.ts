@@ -37,6 +37,13 @@ interface EmitCompilation {
 
 const compilerHookMap = new WeakMap();
 
+const normalizePrefix = (prefix?: string) => {
+  if (!prefix) {
+    return '';
+  }
+  return prefix.endsWith('/') ? prefix : `${prefix}/`;
+};
+
 const getCompilerHooks = (compiler: Compiler) => {
   let hooks = compilerHookMap.get(compiler);
   if (typeof hooks === 'undefined') {
@@ -92,8 +99,10 @@ const emitHook = function emit(
   // resolve at runtime. See https://rspack.rs/guide/features/asset-base-path#automatic-publicpath
   const resolvedPublicPath =
     options.publicPath !== null ? options.publicPath : stats.publicPath;
-  const publicPath = resolvedPublicPath === 'auto' ? '' : resolvedPublicPath;
-  const { basePath, removeKeyHash } = options;
+  const publicPath =
+    resolvedPublicPath === 'auto' ? '' : normalizePrefix(resolvedPublicPath);
+  const basePath = normalizePrefix(options.basePath);
+  const { removeKeyHash } = options;
 
   emitCountMap.set(manifestFileName, emitCount);
 
@@ -146,20 +155,12 @@ const emitHook = function emit(
   });
 
   files = files.map((file: FileDescriptor) => {
-    const normalizePath = (path: string): string => {
-      if (!path.endsWith('/')) {
-        return `${path}/`;
-      }
-
-      return path;
-    };
-
     const changes: Partial<FileDescriptor> & { name: string; path: string } = {
       // Append optional basepath onto all references. This allows output path to be reflected in the manifest.
-      name: basePath ? normalizePath(basePath) + file.name : file.name,
+      name: basePath + file.name,
       // Similar to basePath but only affects the value (e.g. how output.publicPath turns
       // require('foo/bar') into '/public/foo/bar', see https://github.com/webpack/docs/wiki/configuration#outputpublicpath
-      path: publicPath ? normalizePath(publicPath) + file.path : file.path,
+      path: publicPath + file.path,
     };
 
     if (integrityMap[file.path]) {
