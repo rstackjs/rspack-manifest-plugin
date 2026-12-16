@@ -120,20 +120,27 @@ const reduceChunk = (
     };
   }
 
-  for (const path of chunk.files) {
-    let name = chunk.name ? chunk.name : null;
-    // chunk name, or for nameless chunks, just map the files directly.
-    name = name
-      ? options.useEntryKeys && !path.endsWith('.map')
-        ? name
-        : `${name}.${getFileType(path, options)}`
-      : path;
+  const chunkFiles = chunk.files;
+  if (chunkFiles.size === 0) {
+    return files;
+  }
+
+  const chunkName = chunk.name;
+  const isInitial = chunk.isOnlyInitial();
+  for (const path of chunkFiles) {
+    let name = path;
+    if (chunkName) {
+      name =
+        options.useEntryKeys && !path.endsWith('.map')
+          ? chunkName
+          : `${chunkName}.${getFileType(path, options)}`;
+    }
 
     files.push({
       chunk,
       isAsset: false,
       isChunk: true,
-      isInitial: chunk.isOnlyInitial(),
+      isInitial,
       isModuleAsset: false,
       name,
       path,
