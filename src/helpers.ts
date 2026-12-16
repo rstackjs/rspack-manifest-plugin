@@ -108,22 +108,11 @@ const reduceChunk = (
   files: FileDescriptor[],
   chunk: Chunk,
   options: InternalOptions,
-  auxiliaryFiles: Record<string, FileDescriptor>,
+  auxiliaryFiles: Record<string, true>,
 ) => {
-  // auxiliary files contain things like images, fonts AND, most
-  // importantly, other files like .map sourcemap files
-  // we modify the auxiliaryFiles so that we can add any of these
-  // to the manifest that was not added by another method
-  // (sourcemaps files are not added via any other method)
+  // Several chunks may reference the same image or font.
   for (const auxiliaryFile of chunk.auxiliaryFiles || []) {
-    auxiliaryFiles[auxiliaryFile] = {
-      isAsset: true,
-      isChunk: false,
-      isInitial: false,
-      isModuleAsset: true,
-      name: basename(auxiliaryFile),
-      path: auxiliaryFile,
-    };
+    auxiliaryFiles[auxiliaryFile] = true;
   }
 
   const chunkFiles = chunk.files;

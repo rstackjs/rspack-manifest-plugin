@@ -106,7 +106,7 @@ const emitHook = function emit(
 
   emitCountMap.set(manifestFileName, emitCount);
 
-  const auxiliaryFiles: Record<string, FileDescriptor> = {};
+  const auxiliaryFiles: Record<string, true> = {};
   let files: FileDescriptor[] = [];
   for (const chunk of compilation.chunks) {
     files = reduceChunk(files, chunk, options, auxiliaryFiles);
@@ -136,15 +136,20 @@ const emitHook = function emit(
     );
   });
 
-  // auxiliary files are "extra" files that are probably already included
-  // in other ways. Loop over files and remove any from auxiliaryFiles
+  // Create descriptors only for auxiliary files missing from the manifest,
+  // such as source maps.
   files.forEach((file: FileDescriptor) => {
     delete auxiliaryFiles[file.path];
   });
-  // if there are any auxiliaryFiles left, add them to the files
-  // this handles, specifically, sourcemaps
   Object.keys(auxiliaryFiles).forEach((auxiliaryFile) => {
-    files.push(auxiliaryFiles[auxiliaryFile]);
+    files.push({
+      isAsset: true,
+      isChunk: false,
+      isInitial: false,
+      isModuleAsset: true,
+      name: basename(auxiliaryFile),
+      path: auxiliaryFile,
+    });
   });
 
   for (const file of files) {
