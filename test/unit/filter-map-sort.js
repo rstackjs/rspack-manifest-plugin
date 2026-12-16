@@ -35,24 +35,28 @@ test('keeps all files from initial chunks when filtering by isInitial', async (t
   });
 });
 
-test('map file details', async (t) => {
+test('map receives the prefixed file name and path after key hash removal', async (t) => {
   const config = {
     context: __dirname,
-    entry: '../fixtures/file.js',
+    entry: { 'main.0123456789abcdef': '../fixtures/file.js' },
     output: {
       filename: '[name].js',
       path: join(outputPath, 'map-files'),
     },
   };
   const { manifest } = await compile(config, t, {
+    basePath: 'scripts',
+    publicPath: '/assets',
     map(file, i) {
+      t.is(file.name, 'scripts/main.js');
+      t.is(file.path, '/assets/main.0123456789abcdef.js');
       file.name = i.toString();
       return file;
     },
   });
 
   t.deepEqual(manifest, {
-    0: 'main.js',
+    0: '/assets/main.0123456789abcdef.js',
   });
 });
 
