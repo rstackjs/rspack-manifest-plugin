@@ -1,6 +1,7 @@
 const { dirname, join } = require('path');
 
 const test = require('ava');
+const DependencyExtractionWebpackPlugin = require('@wordpress/dependency-extraction-webpack-plugin');
 const del = require('del');
 
 const { compile, hashLiteral } = require('../helpers/unit');
@@ -9,7 +10,7 @@ const outputPath = join(__dirname, '../output/filter-map-sort');
 
 test.after(() => del(outputPath));
 
-test('filter non-initial chunks', async (t) => {
+test('keeps all files from initial chunks when filtering by isInitial', async (t) => {
   const config = {
     context: __dirname,
     entry: {
@@ -19,6 +20,7 @@ test('filter non-initial chunks', async (t) => {
       filename: `[name].${hashLiteral}.js`,
       path: join(outputPath, 'filter-chunks'),
     },
+    plugins: [new DependencyExtractionWebpackPlugin({ outputFormat: 'json' })],
   };
 
   const { manifest, stats } = await compile(config, t, {
@@ -27,8 +29,10 @@ test('filter non-initial chunks', async (t) => {
     },
   });
 
-  t.is(Object.keys(manifest).length, 1);
-  t.is(manifest['nameless.js'], `nameless.${stats.hash}.js`);
+  t.deepEqual(manifest, {
+    'nameless.js': `nameless.${stats.hash}.js`,
+    'nameless.json': `nameless.${stats.hash}.asset.json`,
+  });
 });
 
 test('map file details', async (t) => {
