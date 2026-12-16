@@ -150,26 +150,21 @@ const emitHook = function emit(
     }
   });
 
-  files = files.map((file: FileDescriptor) => {
-    const changes: Partial<FileDescriptor> & { name: string; path: string } = {
-      // Append optional basepath onto all references. This allows output path to be reflected in the manifest.
-      name: basePath + file.name,
-      // Similar to basePath but only affects the value (e.g. how output.publicPath turns
-      // require('foo/bar') into '/public/foo/bar', see https://github.com/webpack/docs/wiki/configuration#outputpublicpath
-      path: publicPath + file.path,
-    };
-
-    if (integrityMap[file.path]) {
-      changes.integrity = integrityMap[file.path];
+  for (const file of files) {
+    const integrity = integrityMap[file.path];
+    if (integrity) {
+      file.integrity = integrity;
     }
-
-    // Fixes #210
-    changes.name = removeKeyHash
-      ? changes.name.replace(removeKeyHash, '')
-      : changes.name;
-
-    return Object.assign(file, changes);
-  });
+    if (basePath) {
+      file.name = basePath + file.name;
+    }
+    if (removeKeyHash) {
+      file.name = file.name.replace(removeKeyHash, '');
+    }
+    if (publicPath) {
+      file.path = publicPath + file.path;
+    }
+  }
 
   files = transformFiles(files, options);
 
