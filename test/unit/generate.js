@@ -155,3 +155,23 @@ test('should generate manifest with "entrypoints" key', async (t) => {
     },
   });
 });
+
+test('lists the shared runtime first for each entrypoint', async (t) => {
+  const config = {
+    context: __dirname,
+    entry: {
+      one: '../fixtures/file.js',
+      two: '../fixtures/file-two.js',
+    },
+    optimization: { runtimeChunk: 'single' },
+    output: { path: join(outputPath, 'shared-runtime') },
+  };
+  const { manifest } = await compile(config, t, {
+    generate: (_, files, entrypoints) => entrypoints,
+  });
+
+  t.deepEqual(manifest, {
+    one: ['runtime.js', 'one.js'],
+    two: ['runtime.js', 'two.js'],
+  });
+});
