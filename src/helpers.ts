@@ -111,7 +111,7 @@ const reduceChunk = (
   auxiliaryFiles: Record<string, true>,
 ) => {
   // Several chunks may reference the same image or font.
-  for (const auxiliaryFile of chunk.auxiliaryFiles || []) {
+  for (const auxiliaryFile of chunk.auxiliaryFiles) {
     auxiliaryFiles[auxiliaryFile] = true;
   }
 

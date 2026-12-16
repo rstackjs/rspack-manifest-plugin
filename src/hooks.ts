@@ -134,7 +134,7 @@ const emitHook = function emit(
       return false;
     }
 
-    if (onlyManifest && name && !name.endsWith(onlyManifest)) {
+    if (onlyManifest && !name.endsWith(onlyManifest)) {
       return true;
     }
     return (
