@@ -131,7 +131,7 @@ test('works with source maps', async (t) => {
   });
 });
 
-test('adds seed object custom attributes when provided', async (t) => {
+test('updates matching seed entries and preserves other attributes', async (t) => {
   const config = {
     context: __dirname,
     entry: {
@@ -142,12 +142,14 @@ test('adds seed object custom attributes when provided', async (t) => {
       path: join(outputPath, 'custom-attributes'),
     },
   };
-  const { manifest } = await compile(config, t, { seed: { test1: 'test2' } });
+  const seed = { 'one.js': 'old.js', test1: 'test2' };
+  const { manifest } = await compile(config, t, { seed });
 
   t.deepEqual(manifest, {
     'one.js': 'one.js',
     test1: 'test2',
   });
+  t.deepEqual(seed, manifest);
 });
 
 test('combines manifests of multiple compilations', async (t) => {

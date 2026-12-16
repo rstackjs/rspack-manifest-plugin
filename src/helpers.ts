@@ -29,8 +29,7 @@ const generateManifest = (
   compilation: Compilation,
   files: FileDescriptor[],
   { generate, seed = {} }: InternalOptions,
-) => {
-  let result: Manifest;
+): Manifest => {
   if (generate) {
     const entrypointsArray = Array.from(compilation.entrypoints.entries());
     const entrypoints = entrypointsArray.reduce(
@@ -38,15 +37,13 @@ const generateManifest = (
         Object.assign(e, { [name]: entrypoint.getFiles() }),
       {} as Record<string, any>,
     );
-    result = generate(seed, files, entrypoints, { compilation });
-  } else {
-    result = files.reduce(
-      (manifest, file) => Object.assign(manifest, { [file.name]: file.path }),
-      seed,
-    );
+    return generate(seed, files, entrypoints, { compilation });
   }
 
-  return result;
+  for (const { name, path } of files) {
+    seed[name] = path;
+  }
+  return seed;
 };
 
 const getFileType = (
