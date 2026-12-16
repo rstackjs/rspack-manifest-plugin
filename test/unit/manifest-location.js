@@ -9,6 +9,30 @@ const outputPath = join(__dirname, '../output/manifest-location');
 
 test.after(() => del(outputPath));
 
+test.serial(
+  'keeps files with the same basename in other directories',
+  async (t) => {
+    const config = {
+      context: __dirname,
+      entry: {
+        main: '../fixtures/file.js',
+        'nested/main': '../fixtures/file-two.js',
+        other: '../fixtures/file.js',
+      },
+      output: { path: join(outputPath, 'nested') },
+    };
+    const { manifest } = await compile(config, t, {
+      fileName: 'main',
+      useEntryKeys: true,
+    });
+
+    t.deepEqual(manifest, {
+      'nested/main': 'nested/main.js',
+      other: 'other.js',
+    });
+  },
+);
+
 test('relative path', async (t) => {
   const config = {
     context: __dirname,
