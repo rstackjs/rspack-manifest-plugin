@@ -155,10 +155,13 @@ const reduceChunk = (
   return files;
 };
 
+const forwardSlashes = (value: string) =>
+  value.includes('\\') ? value.replace(/\\/g, '/') : value;
+
 const standardizeFilePaths = (file: FileDescriptor): FileDescriptor => ({
   ...file,
-  name: file.name.replace(/\\/g, '/'),
-  path: file.path.replace(/\\/g, '/'),
+  name: forwardSlashes(file.name),
+  path: forwardSlashes(file.path),
 });
 
 const transformFiles = (files: FileDescriptor[], options: InternalOptions) =>
