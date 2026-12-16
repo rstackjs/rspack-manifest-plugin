@@ -1,8 +1,11 @@
 const { join } = require('path');
+const { promisify } = require('util');
 
+const { rspack } = require('@rspack/core');
 const test = require('ava');
 const del = require('del');
 
+const { RspackManifestPlugin } = require('../..');
 const { compile } = require('../helpers/unit');
 const { MockCopyPlugin } = require('../helpers/MockCopyPlugin');
 
@@ -119,6 +122,30 @@ test('passes chunk files, assets and source maps to generate in order', async (t
     'one.js.map',
     'two.js.map',
   ]);
+});
+
+test('omits integrity for a source map named "constructor"', async (t) => {
+  let sourceMap;
+  const stats = await promisify(rspack)({
+    mode: 'development',
+    entry: require.resolve('../fixtures/file.js'),
+    devtool: 'source-map',
+    output: {
+      path: join(outputPath, 'integrity'),
+      sourceMapFilename: 'constructor',
+    },
+    plugins: [
+      new RspackManifestPlugin({
+        generate(seed, files) {
+          sourceMap = files.find((file) => file.path === 'constructor');
+          return seed;
+        },
+      }),
+    ],
+  });
+
+  t.false(stats.hasErrors());
+  t.is(sourceMap.integrity, undefined);
 });
 
 test('passes an asset shared by two chunks to generate only once', async (t) => {
