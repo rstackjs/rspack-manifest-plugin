@@ -114,8 +114,12 @@ const emitHook = function emit(
 
   // module assets don't show up in assetsByChunkName, we're getting them this way
   const hotUpdates = new Map<string, boolean>();
+  const integrityMap: Record<string, string> = {};
   for (const asset of stats.assets!) {
     hotUpdates.set(asset.name, asset.info.hotModuleReplacement === true);
+    if (asset.integrity) {
+      integrityMap[asset.name] = asset.integrity;
+    }
     files = reduceAssets(files, asset, moduleAssets);
   }
 
@@ -141,13 +145,6 @@ const emitHook = function emit(
   // this handles, specifically, sourcemaps
   Object.keys(auxiliaryFiles).forEach((auxiliaryFile) => {
     files.push(auxiliaryFiles[auxiliaryFile]);
-  });
-
-  const integrityMap: Record<string, string> = {};
-  stats.assets?.forEach((asset) => {
-    if (asset.integrity) {
-      integrityMap[asset.name] = asset.integrity;
-    }
   });
 
   for (const file of files) {
