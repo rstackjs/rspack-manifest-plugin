@@ -121,6 +121,26 @@ test('passes chunk files, assets and source maps to generate in order', async (t
   ]);
 });
 
+test('passes an asset shared by two chunks to generate only once', async (t) => {
+  const config = {
+    context: __dirname,
+    entry: {
+      one: '../fixtures/import_image.js',
+      two: '../fixtures/import_image.js',
+    },
+    module: { rules: [{ test: /\.svg$/, type: 'asset/resource' }] },
+    output: {
+      assetModuleFilename: '[name][ext]',
+      path: join(outputPath, 'shared-asset'),
+    },
+  };
+  const { manifest } = await compile(config, t, {
+    generate: (_, files) => files.map((file) => file.path),
+  });
+
+  t.is(manifest.filter((path) => path === 'manifest.svg').length, 1);
+});
+
 test('should generate manifest with "entrypoints" key', async (t) => {
   const config = {
     context: __dirname,
