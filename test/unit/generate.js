@@ -4,6 +4,7 @@ const test = require('ava');
 const del = require('del');
 
 const { compile } = require('../helpers/unit');
+const { MockCopyPlugin } = require('../helpers/MockCopyPlugin');
 
 const outputPath = join(__dirname, '../output/generate');
 
@@ -96,19 +97,16 @@ test('should output an array', async (t) => {
   ]);
 });
 
-test('passes a shared asset to generate once, between chunks and source maps', async (t) => {
+test('passes chunk files, assets and source maps to generate in order', async (t) => {
   const config = {
     context: __dirname,
     entry: {
-      one: ['../fixtures/file.js', '../fixtures/import_image.js'],
-      two: ['../fixtures/file-two.js', '../fixtures/import_image.js'],
+      one: '../fixtures/file.js',
+      two: '../fixtures/file-two.js',
     },
     devtool: 'source-map',
-    module: { rules: [{ test: /\.svg$/, type: 'asset/resource' }] },
-    output: {
-      assetModuleFilename: 'images/[name][ext]',
-      path: join(outputPath, 'file-order'),
-    },
+    plugins: [new MockCopyPlugin()],
+    output: { path: join(outputPath, 'file-order') },
   };
   const { manifest } = await compile(config, t, {
     generate: (_, files) => files.map((file) => file.path),
@@ -117,10 +115,30 @@ test('passes a shared asset to generate once, between chunks and source maps', a
   t.deepEqual(manifest, [
     'one.js',
     'two.js',
-    'images/manifest.svg',
+    'third.party.js',
     'one.js.map',
     'two.js.map',
   ]);
+});
+
+test('passes an asset shared by two chunks to generate only once', async (t) => {
+  const config = {
+    context: __dirname,
+    entry: {
+      one: '../fixtures/import_image.js',
+      two: '../fixtures/import_image.js',
+    },
+    module: { rules: [{ test: /\.svg$/, type: 'asset/resource' }] },
+    output: {
+      assetModuleFilename: '[name][ext]',
+      path: join(outputPath, 'shared-asset'),
+    },
+  };
+  const { manifest } = await compile(config, t, {
+    generate: (_, files) => files.map((file) => file.path),
+  });
+
+  t.is(manifest.filter((path) => path === 'manifest.svg').length, 1);
 });
 
 test('should generate manifest with "entrypoints" key', async (t) => {
