@@ -107,21 +107,17 @@ const emitHook = function emit(
   emitCountMap.set(manifestFileName, emitCount);
 
   const auxiliaryFiles: Record<any, any> = {};
-  let files = Array.from(compilation.chunks).reduce<FileDescriptor[]>(
-    (prev: FileDescriptor[], chunk: any) =>
-      reduceChunk(prev, chunk, options, auxiliaryFiles),
-    [] as FileDescriptor[],
-  );
+  let files: FileDescriptor[] = [];
+  for (const chunk of compilation.chunks) {
+    files = reduceChunk(files, chunk, options, auxiliaryFiles);
+  }
 
   // module assets don't show up in assetsByChunkName, we're getting them this way
   const hotUpdates = new Map<string, boolean>();
-  files = (stats.assets! as unknown as CompilationAsset[]).reduce(
-    (prev, asset) => {
-      hotUpdates.set(asset.name, asset.info.hotModuleReplacement === true);
-      return reduceAssets(prev, asset, moduleAssets);
-    },
-    files,
-  );
+  for (const asset of stats.assets! as unknown as CompilationAsset[]) {
+    hotUpdates.set(asset.name, asset.info.hotModuleReplacement === true);
+    files = reduceAssets(files, asset, moduleAssets);
+  }
 
   // don't add hot updates and don't add manifests from other instances
   files = files.filter(({ name, path }) => {
@@ -144,7 +140,7 @@ const emitHook = function emit(
   // if there are any auxiliaryFiles left, add them to the files
   // this handles, specifically, sourcemaps
   Object.keys(auxiliaryFiles).forEach((auxiliaryFile) => {
-    files = files.concat(auxiliaryFiles[auxiliaryFile]);
+    files.push(auxiliaryFiles[auxiliaryFile]);
   });
 
   const integrityMap: Record<string, string> = {};
