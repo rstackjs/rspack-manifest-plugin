@@ -124,12 +124,27 @@ const emitHook = function emit(
   }
 
   // don't add hot updates and don't add manifests from other instances
+  const onlyManifest =
+    emitCountMap.size === 1 ? basename(manifestFileName) : '';
   files = files.filter(({ name, path }) => {
     const isHotUpdate =
       hotUpdates.get(path) ??
       compilation.getAsset(path)?.info.hotModuleReplacement;
+    if (isHotUpdate === true) {
+      return false;
+    }
+
+    // join preserves a regular last path component. Fall back to the full
+    // path check for possible matches, trailing separators and dot segments.
+    if (
+      onlyManifest &&
+      name &&
+      !name.endsWith(onlyManifest) &&
+      !/[./\\]$/.test(name)
+    ) {
+      return true;
+    }
     return (
-      isHotUpdate !== true &&
       typeof emitCountMap.get(
         join(compiler.options.output?.path || '<unknown>', name),
       ) === 'undefined'
