@@ -134,13 +134,7 @@ const emitHook = function emit(
       return false;
     }
 
-    // A trailing . or .. segment can change the basename after path.join().
-    if (
-      onlyManifest &&
-      name &&
-      !name.endsWith(onlyManifest) &&
-      !name.endsWith('.')
-    ) {
+    if (onlyManifest && name && !name.endsWith(onlyManifest)) {
       return true;
     }
     return (
