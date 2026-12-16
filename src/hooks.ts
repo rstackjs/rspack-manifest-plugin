@@ -15,7 +15,7 @@ import {
   reduceChunk,
   transformFiles,
 } from './helpers.ts';
-import type { CompilationAsset, FileDescriptor } from './helpers.ts';
+import type { FileDescriptor } from './helpers.ts';
 
 interface BeforeRunHookArgs {
   emitCountMap: EmitCountMap;
@@ -27,7 +27,7 @@ interface EmitHookArgs {
   emitCountMap: EmitCountMap;
   manifestAssetId: string;
   manifestFileName: string;
-  moduleAssets: Record<any, any>;
+  moduleAssets: Record<string, string>;
   options: InternalOptions;
 }
 
@@ -106,7 +106,7 @@ const emitHook = function emit(
 
   emitCountMap.set(manifestFileName, emitCount);
 
-  const auxiliaryFiles: Record<any, any> = {};
+  const auxiliaryFiles: Record<string, FileDescriptor> = {};
   let files: FileDescriptor[] = [];
   for (const chunk of compilation.chunks) {
     files = reduceChunk(files, chunk, options, auxiliaryFiles);
@@ -114,7 +114,7 @@ const emitHook = function emit(
 
   // module assets don't show up in assetsByChunkName, we're getting them this way
   const hotUpdates = new Map<string, boolean>();
-  for (const asset of stats.assets! as unknown as CompilationAsset[]) {
+  for (const asset of stats.assets!) {
     hotUpdates.set(asset.name, asset.info.hotModuleReplacement === true);
     files = reduceAssets(files, asset, moduleAssets);
   }
@@ -200,7 +200,7 @@ interface LegacyModule extends Module {
 }
 
 const normalModuleLoaderHook = (
-  { moduleAssets }: { moduleAssets: Record<any, any> },
+  { moduleAssets }: { moduleAssets: Record<string, string> },
   context: unknown,
   module: LegacyModule,
 ) => {
