@@ -37,12 +37,10 @@ const generateManifest = (
   { generate, seed = {} }: InternalOptions,
 ): Manifest => {
   if (generate) {
-    const entrypointsArray = Array.from(compilation.entrypoints.entries());
-    const entrypoints = entrypointsArray.reduce(
-      (e, [name, entrypoint]) =>
-        Object.assign(e, { [name]: entrypoint.getFiles() }),
-      {} as Record<string, any>,
-    );
+    const entrypoints: Record<string, any> = {};
+    for (const [name, entrypoint] of compilation.entrypoints.entries()) {
+      entrypoints[name] = entrypoint.getFiles();
+    }
     return generate(seed, files, entrypoints, { compilation });
   }
 

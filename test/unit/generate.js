@@ -128,6 +128,7 @@ test('should generate manifest with "entrypoints" key', async (t) => {
       one: '../fixtures/file.js',
       two: '../fixtures/file-two.js',
     },
+    optimization: { runtimeChunk: 'single' },
     output: { path: join(outputPath, 'entrypoints-key') },
   };
 
@@ -146,10 +147,11 @@ test('should generate manifest with "entrypoints" key', async (t) => {
 
   t.deepEqual(manifest, {
     entrypoints: {
-      one: ['one.js'],
-      two: ['two.js'],
+      one: ['runtime.js', 'one.js'],
+      two: ['runtime.js', 'two.js'],
     },
     files: {
+      'runtime.js': 'runtime.js',
       'one.js': 'one.js',
       'two.js': 'two.js',
     },
