@@ -4,6 +4,7 @@ const test = require('ava');
 const del = require('del');
 
 const { compile } = require('../helpers/unit');
+const { MockCopyPlugin } = require('../helpers/MockCopyPlugin');
 
 const outputPath = join(__dirname, '../output/generate');
 
@@ -93,6 +94,30 @@ test('should output an array', async (t) => {
       file: 'main.js',
       name: 'main.js',
     },
+  ]);
+});
+
+test('passes chunk files, assets and source maps to generate in order', async (t) => {
+  const config = {
+    context: __dirname,
+    entry: {
+      one: '../fixtures/file.js',
+      two: '../fixtures/file-two.js',
+    },
+    devtool: 'source-map',
+    plugins: [new MockCopyPlugin()],
+    output: { path: join(outputPath, 'file-order') },
+  };
+  const { manifest } = await compile(config, t, {
+    generate: (_, files) => files.map((file) => file.path),
+  });
+
+  t.deepEqual(manifest, [
+    'one.js',
+    'two.js',
+    'third.party.js',
+    'one.js.map',
+    'two.js.map',
   ]);
 });
 
